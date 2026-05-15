@@ -3,6 +3,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
 import { Repository } from 'src/modules/repo/repository';
+import { UUID } from 'crypto';
 
 @Injectable()
 export class UserService {
@@ -66,7 +67,7 @@ export class UserService {
     return `This action returns a #${id} user`;
   }
 
-  async update(id: number, userData: UpdateUserDto) {
+  async update(id: UUID, userData: UpdateUserDto) {
     const { name, age, gender, date_of_birth } = userData;
 
     if (!id) {

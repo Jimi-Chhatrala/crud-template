@@ -2,6 +2,7 @@ import { sheets } from '../../config/google';
 import { validateRequired } from '../../core/validators/validator';
 import { ENV } from '../../config/env';
 import { AppError } from 'src/core/errors/app.error';
+import { UUID } from 'crypto';
 const { v4: uuidv4 } = require('uuid');
 
 export class Repository {
@@ -57,7 +58,7 @@ export class Repository {
         const attribute = params.attributes[j];
         row[attribute] = response[j].values?.[i]?.[0] || null;
       }
-      row.id = from + i;
+      // row.id = from + i;
       rows.unshift(row);
     }
     result.count = totalRecords;
@@ -120,8 +121,17 @@ export class Repository {
     return true;
   }
 
-  async funUpdateRowById(params: { table: any; id: number; data: any }) {
+  async funUpdateRowById(params: { table: any; id: UUID; data: any }) {
     validateRequired(params, ['table', 'id', 'data']);
+
+    let idList: any = await sheets.spreadsheets.values.get({
+      spreadsheetId: ENV.SPREADSHEET_ID,
+      range: `${params.table.name}!A:A`,
+      valueRenderOption: 'UNFORMATTED_VALUE',
+    });
+    idList = idList?.data?.values?.flat() || [];
+
+    params.id = idList?.indexOf(params?.id) + 1;
 
     const now = new Date().toISOString();
     params.data.updated_at = now;

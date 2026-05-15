@@ -8,6 +8,7 @@ import {
   Delete,
   Query,
   Put,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -38,8 +39,11 @@ export class UserController {
   }
 
   @Put(':id')
-  async update(@Param('id') id: string, @Body() userData: UpdateUserDto) {
-    return await this.userService.update(+id, userData);
+  async update(
+    @Param('id', new ParseUUIDPipe()) id,
+    @Body() userData: UpdateUserDto,
+  ) {
+    return await this.userService.update(id, userData);
   }
 
   @Delete(':id')
